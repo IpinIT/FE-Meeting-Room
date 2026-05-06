@@ -9,12 +9,12 @@ import { useAuth } from "../hooks/useAuth";
 
 const schema = z
   .object({
-    name: z.string().min(1, "Nama wajib diisi"),
-    phone: z.string().min(1, "Nomor telepon wajib diisi"),
-    division: z.string().min(1, "Divisi wajib diisi"),
+    name: z.string().min(1, "Name is required"),
+    phone: z.string().min(1, "Phone number is required"),
+    division: z.string().min(1, "Division is required"),
     password: z
       .string()
-      .min(6, "Password minimal 6 karakter")
+      .min(6, "Password must be at least 6 characters")
       .or(z.literal("")),
     confirmPassword: z.string().or(z.literal("")),
   })
@@ -26,7 +26,7 @@ const schema = z
       return true;
     },
     {
-      message: "Konfirmasi password tidak cocok",
+      message: "Confirm password does not match",
       path: ["confirmPassword"],
     },
   );
@@ -66,7 +66,7 @@ export default function ProfilePage() {
     try {
       const res = await api.put("/profile", data);
       setUser(res.data.user);
-      toast.success("Profil berhasil diperbarui!");
+      toast.success("Profile updated successfully!");
       reset({
         name: res.data.user.name,
         phone: res.data.user.phone,
@@ -75,7 +75,7 @@ export default function ProfilePage() {
         confirmPassword: "",
       });
     } catch (err) {
-      toast.error(err.response?.data?.message || "Gagal memperbarui profil.");
+      toast.error(err.response?.data?.message || "Failed to update profile.");
     }
   };
 
@@ -83,7 +83,7 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-lg mx-auto px-6 py-8">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">Profil Saya</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-6">My Profile</h1>
 
         {/* Info Card */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
@@ -110,14 +110,14 @@ export default function ProfilePage() {
         {/* Edit Form */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">
-            Edit Profil
+            Edit Profile
           </h2>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {/* Nama */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nama Lengkap
+                Full Name
               </label>
               <input
                 {...register("name")}
@@ -143,14 +143,14 @@ export default function ProfilePage() {
                 className="w-full border border-gray-200 rounded-md px-3 py-2 text-sm bg-gray-50 text-gray-400 cursor-not-allowed"
               />
               <p className="text-xs text-gray-400 mt-1">
-                Email tidak dapat diubah
+                Email cannot be changed
               </p>
             </div>
 
-            {/* No Telepon */}
+            {/* Phone Number */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nomor Telepon
+                Phone Number
               </label>
               <input
                 {...register("phone")}
@@ -164,10 +164,10 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Divisi */}
+            {/* Division */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Divisi
+                Division
               </label>
               <input
                 {...register("division")}
@@ -183,18 +183,18 @@ export default function ProfilePage() {
 
             <hr className="border-gray-200" />
             <p className="text-xs text-gray-400">
-              Kosongkan password jika tidak ingin mengubahnya
+              Leave the password blank if you don't want to change it.
             </p>
 
-            {/* Password Baru */}
+            {/* New Password */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Password Baru
+                New Password
               </label>
               <input
                 {...register("password")}
                 type="password"
-                placeholder="Kosongkan jika tidak diubah"
+                placeholder="Leave blank if not changed"
                 className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {errors.password && (
@@ -204,15 +204,15 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Konfirmasi Password */}
+            {/* Confirm Password */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Konfirmasi Password Baru
+                Confirm New Password
               </label>
               <input
                 {...register("confirmPassword")}
                 type="password"
-                placeholder="Ulangi password baru"
+                placeholder="Repeat new password"
                 className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {errors.confirmPassword && (
@@ -228,7 +228,7 @@ export default function ProfilePage() {
               disabled={isSubmitting}
               className="w-full bg-blue-600 text-white py-2 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
+              {isSubmitting ? "Saving..." : "Save Changes"}
             </button>
           </form>
         </div>

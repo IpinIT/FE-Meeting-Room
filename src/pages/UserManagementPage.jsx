@@ -8,32 +8,32 @@ import Navbar from '../components/Navbar'
 import api from '../lib/axios'
 
 const createSchema = z.object({
-  name: z.string().min(1, 'Nama wajib diisi'),
-  email: z.string().email('Format email tidak valid'),
-  phone: z.string().min(1, 'Nomor telepon wajib diisi'),
-  division: z.string().min(1, 'Divisi wajib diisi'),
-  password: z.string().min(6, 'Password minimal 6 karakter'),
+  name: z.string().min(1, 'Name is required'),
+  email: z.string().email('Invalid email format'),
+  phone: z.string().min(1, 'Phone number is required'),
+  division: z.string().min(1, 'Division is required'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
   role: z.enum(['admin', 'user']),
 })
 
 const editSchema = z.object({
-  name: z.string().min(1, 'Nama wajib diisi'),
-  email: z.string().email('Format email tidak valid'),
-  phone: z.string().min(1, 'Nomor telepon wajib diisi'),
-  division: z.string().min(1, 'Divisi wajib diisi'),
-  password: z.string().min(6, 'Password minimal 6 karakter').or(z.literal('')),
+  name: z.string().min(1, 'Name is required'),
+  email: z.string().email('Invalid email format'),
+  phone: z.string().min(1, 'Phone number is required'),
+  division: z.string().min(1, 'Division is required'),
+  password: z.string().min(6, 'Password must be at least 6 characters').or(z.literal('')),
   role: z.enum(['admin', 'user']),
 })
 
-// FormFields dipindah ke LUAR komponen
+// FormFields moved OUTSIDE the component
 const FormFields = ({ form, isEdit = false }) => (
   <div className="space-y-3">
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">Nama</label>
+      <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
       <input
         {...form.register('name')}
         type="text"
-        placeholder="Nama lengkap"
+        placeholder="Full Name"
         className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       {form.formState.errors.name && (
@@ -55,11 +55,11 @@ const FormFields = ({ form, isEdit = false }) => (
     </div>
 
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">No. Telepon</label>
+      <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
       <input
         {...form.register('phone')}
         type="text"
-        placeholder="Nomor telepon"
+        placeholder="Phone Number"
         className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       {form.formState.errors.phone && (
@@ -68,11 +68,11 @@ const FormFields = ({ form, isEdit = false }) => (
     </div>
 
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">Divisi</label>
+      <label className="block text-sm font-medium text-gray-700 mb-1">Division</label>
       <input
         {...form.register('division')}
         type="text"
-        placeholder="Divisi"
+        placeholder="Division"
         className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       {form.formState.errors.division && (
@@ -84,13 +84,13 @@ const FormFields = ({ form, isEdit = false }) => (
       <label className="block text-sm font-medium text-gray-700 mb-1">
         Password{' '}
         {isEdit && (
-          <span className="text-gray-400 font-normal">(kosongkan jika tidak diubah)</span>
+          <span className="text-gray-400 font-normal">(Leave blank if not changed)</span>
         )}
       </label>
       <input
         {...form.register('password')}
         type="password"
-        placeholder={isEdit ? 'Kosongkan jika tidak diubah' : 'Password'}
+        placeholder={isEdit ? 'Leave blank if not changed' : 'Password'}
         className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       {form.formState.errors.password && (
@@ -138,36 +138,36 @@ export default function UserManagementPage() {
   const handleAdd = async (data) => {
     try {
       await api.post('/users', data)
-      toast.success('User berhasil ditambahkan!')
+      toast.success('User successfully added!')
       queryClient.invalidateQueries(['users'])
       setShowAddModal(false)
       addForm.reset()
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Gagal menambahkan user.')
+      toast.error(err.response?.data?.message || 'Failed to add user.')
     }
   }
 
   const handleEdit = async (data) => {
     try {
       await api.put(`/users/${editingUser.id}`, data)
-      toast.success('User berhasil diperbarui!')
+      toast.success('User successfully updated!')
       queryClient.invalidateQueries(['users'])
       setEditingUser(null)
       editForm.reset()
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Gagal memperbarui user.')
+      toast.error(err.response?.data?.message || 'Failed to update user.')
     }
   }
 
   const handleDelete = async (id) => {
-    if (!confirm('Yakin ingin menghapus user ini?')) return
+    if (!confirm('Are you sure you want to delete this user??')) return
     try {
       setDeletingId(id)
       await api.delete(`/users/${id}`)
-      toast.success('User berhasil dihapus.')
+      toast.success('User successfully deleted.')
       queryClient.invalidateQueries(['users'])
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Gagal menghapus user.')
+      toast.error(err.response?.data?.message || 'Failed to delete user.')
     } finally {
       setDeletingId(null)
     }
@@ -195,23 +195,23 @@ export default function UserManagementPage() {
             onClick={() => setShowAddModal(true)}
             className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700"
           >
-            + Tambah User
+            + Add User
           </button>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           {isLoading ? (
-            <div className="p-8 text-center text-gray-500">Memuat data user...</div>
+            <div className="p-8 text-center text-gray-500">Loading user data...</div>
           ) : (
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Nama</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Name</th>
                   <th className="text-left px-4 py-3 font-medium text-gray-600">Email</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">No. Telepon</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Divisi</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Phone Number</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Division</th>
                   <th className="text-left px-4 py-3 font-medium text-gray-600">Role</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Aksi</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Options</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -243,7 +243,7 @@ export default function UserManagementPage() {
                           disabled={deletingId === user.id}
                           className="text-red-500 hover:text-red-700 text-xs font-medium disabled:opacity-50"
                         >
-                          {deletingId === user.id ? 'Menghapus...' : 'Hapus'}
+                          {deletingId === user.id ? 'Deleting...' : 'Delete'}
                         </button>
                       </div>
                     </td>
@@ -255,11 +255,11 @@ export default function UserManagementPage() {
         </div>
       </div>
 
-      {/* Modal Tambah User */}
+      {/* Modal Add User */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md max-h-screen overflow-y-auto">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">Tambah User</h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Add User</h2>
             <form onSubmit={addForm.handleSubmit(handleAdd)}>
               <FormFields form={addForm} />
               <div className="flex gap-3 mt-4">
@@ -268,14 +268,14 @@ export default function UserManagementPage() {
                   onClick={() => { setShowAddModal(false); addForm.reset() }}
                   className="flex-1 border border-gray-300 text-gray-700 py-2 rounded-md text-sm font-medium hover:bg-gray-50"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addForm.formState.isSubmitting}
                   className="flex-1 bg-blue-600 text-white py-2 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {addForm.formState.isSubmitting ? 'Menyimpan...' : 'Simpan'}
+                  {addForm.formState.isSubmitting ? 'Saving...' : 'Save'}
                 </button>
               </div>
             </form>
@@ -296,14 +296,14 @@ export default function UserManagementPage() {
                   onClick={() => { setEditingUser(null); editForm.reset() }}
                   className="flex-1 border border-gray-300 text-gray-700 py-2 rounded-md text-sm font-medium hover:bg-gray-50"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={editForm.formState.isSubmitting}
                   className="flex-1 bg-blue-600 text-white py-2 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {editForm.formState.isSubmitting ? 'Menyimpan...' : 'Simpan'}
+                  {editForm.formState.isSubmitting ? 'Saving...' : 'Save'}
                 </button>
               </div>
             </form>

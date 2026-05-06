@@ -9,9 +9,9 @@ import Navbar from '../components/Navbar'
 import api from '../lib/axios'
 
 const schema = z.object({
-  date: z.string().min(1, 'Tanggal wajib diisi'),
-  startTime: z.string().min(1, 'Jam mulai wajib diisi'),
-  endTime: z.string().min(1, 'Jam selesai wajib diisi'),
+  date: z.string().min(1, 'Date is required'),
+  startTime: z.string().min(1, 'Start time is required'),
+  endTime: z.string().min(1, 'Finish time is required'),
 })
 
 export default function RoomDetailPage() {
@@ -41,10 +41,10 @@ export default function RoomDetailPage() {
         startTime: formData.startTime,
         endTime: formData.endTime,
       })
-      toast.success('Ruangan berhasil dibooking!')
+      toast.success('Room successfully booked!')
       refetch()
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Booking gagal.')
+      toast.error(err.response?.data?.message || 'Booking failed.')
     } finally {
       setLoading(false)
     }
@@ -55,7 +55,7 @@ export default function RoomDetailPage() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="flex items-center justify-center h-96">
-          <p className="text-gray-500">Memuat data ruangan...</p>
+          <p className="text-gray-500">Loading room data...</p>
         </div>
       </div>
     )
@@ -73,7 +73,7 @@ export default function RoomDetailPage() {
   onClick={() => navigate('/')}
   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors mb-4"
 >
-  ← Kembali ke Rooms
+  ← Back
 </button>
 
         {/* Room Info */}
@@ -89,16 +89,16 @@ export default function RoomDetailPage() {
             <div className="space-y-2">
               <p className="text-gray-600 text-sm">{room?.description}</p>
               <p className="text-sm">
-                <span className="font-medium">Kapasitas:</span> {room?.capacity} orang
+                <span className="font-medium">Capacity:</span> {room?.capacity} People
               </p>
               <p className="text-sm">
-                <span className="font-medium">Luas:</span> {room?.sizeSqft} sqft
+                <span className="font-medium">Room Area:</span> {room?.sizeSqft} sqft
               </p>
               <p className="text-sm">
-                <span className="font-medium">Jam Tersedia:</span> {room?.availableStart} - {room?.availableEnd}
+                <span className="font-medium">Available Hours:</span> {room?.availableStart} - {room?.availableEnd}
               </p>
               <div>
-                <span className="font-medium text-sm">Fasilitas:</span>
+                <span className="font-medium text-sm">Facility:</span>
                 <div className="flex flex-wrap gap-2 mt-1">
                   {room?.facilities?.map((f, i) => (
                     <span
@@ -116,9 +116,9 @@ export default function RoomDetailPage() {
 
         {/* Booking List */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">Jadwal Booking</h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">Booking Schedule</h2>
           {bookings?.length === 0 ? (
-            <p className="text-gray-500 text-sm">Belum ada booking untuk ruangan ini.</p>
+            <p className="text-gray-500 text-sm">There are no bookings for this room yet.</p>
           ) : (
             <div className="space-y-3">
               {bookings?.map((booking) => (
@@ -146,13 +146,13 @@ export default function RoomDetailPage() {
 
         {/* Booking Form */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">Book Ruangan Ini</h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">Book This Room</h2>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
 
-            {/* Tanggal */}
+            {/* Dates */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Tanggal Meeting
+                Meeting Date
               </label>
               <input
                 {...register('date')}
@@ -165,10 +165,10 @@ export default function RoomDetailPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              {/* Jam Mulai */}
+              {/* Start Time */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Jam Mulai
+                  Start Time
                 </label>
                 <input
                   {...register('startTime')}
@@ -182,10 +182,10 @@ export default function RoomDetailPage() {
                 )}
               </div>
 
-              {/* Jam Selesai */}
+              {/* Finish Time */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Jam Selesai
+                  Finish Time
                 </label>
                 <input
                   {...register('endTime')}
@@ -205,7 +205,7 @@ export default function RoomDetailPage() {
               disabled={loading}
               className="w-full bg-gray-900 text-white py-2 rounded-md text-sm font-medium hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Memproses...' : 'Book Ruangan'}
+              {loading ? 'processing...' : 'Book Room'}
             </button>
 
           </form>

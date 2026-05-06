@@ -12,7 +12,7 @@ export default function RoomsPage() {
       const res = await api.get('/rooms')
       return res.data.rooms
     },
-    refetchInterval: 10000, // polling setiap 10 detik
+    refetchInterval: 10000, // polling every 10 Sec
   })
 
   if (isLoading) {
@@ -20,7 +20,7 @@ export default function RoomsPage() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="flex items-center justify-center h-96">
-          <p className="text-gray-500">Memuat data ruangan...</p>
+          <p className="text-gray-500">Loading room data...</p>
         </div>
       </div>
     )
@@ -30,11 +30,11 @@ export default function RoomsPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-6xl mx-auto px-6 py-8">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">Ruang Meeting Tersedia</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-6">Meeting Room Available</h1>
 
         <div className="space-y-4">
           {data?.length === 0 && (
-            <p className="text-gray-500">Belum ada ruangan tersedia.</p>
+            <p className="text-gray-500">There are no rooms available yet.</p>
           )}
 
           {data?.map((room) => (
@@ -42,7 +42,7 @@ export default function RoomsPage() {
               key={room.id}
               className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex items-center gap-4"
             >
-              {/* Gambar */}
+              {/* Image */}
               <img
                 src={room.imageUrl}
                 alt={room.name}
@@ -58,7 +58,7 @@ export default function RoomsPage() {
                     🕐 {room.availableStart} - {room.availableEnd}
                   </span>
                   <span className="text-sm text-gray-600">
-                    👥 Kapasitas: {room.capacity} orang
+                    👥 Capacity: {room.capacity} People
                   </span>
                 </div>
               </div>

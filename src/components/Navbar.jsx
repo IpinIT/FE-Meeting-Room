@@ -8,7 +8,7 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     await logout()
-    toast.success('Berhasil logout!')
+    toast.success('Logged out successfully!')
   }
 
   const navLinkClass = (path) => {
@@ -34,11 +34,14 @@ export default function Navbar() {
           <Link to="/" className={navLinkClass('/')}>
             Rooms
           </Link>
-          <Link to="/bookings" className={navLinkClass('/bookings')}>
-            Bookings
+
+          <Link
+            to="/bookings"
+            className={navLinkClass('/bookings')}
+          >
+            {user?.role === 'admin' ? 'Booking History' : 'My Bookings'}
           </Link>
 
-          {/* Admin only */}
           {user?.role === 'admin' && (
             <>
               <Link to="/rooms/manage" className={navLinkClass('/rooms/manage')}>
