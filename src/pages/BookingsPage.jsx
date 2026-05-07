@@ -1,150 +1,131 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
-import Navbar from "../components/Navbar";
-import api from "../lib/axios";
-import { useAuth } from "../hooks/useAuth";
+import { useState, useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
+import Navbar from '../components/Navbar'
+import Pagination from '../components/Pagination'
+import api from '../lib/axios'
+import { useAuth } from '../hooks/useAuth'
+import { useDebounce } from '../hooks/useDebounce'
 
 export default function BookingsPage() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const isAdmin = user?.role === "admin";
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const isAdmin = user?.role === 'admin'
 
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [cancellingId, setCancellingId] = useState(null);
-  const [isExporting, setIsExporting] = useState(false);
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [cancellingId, setCancellingId] = useState(null)
+  const [isExporting, setIsExporting] = useState(false)
 
-  const queryParams = { page, search, status, startDate, endDate };
+  // Debounce search — hanya hit API setelah user berhenti mengetik 500ms
+  const debouncedSearch = useDebounce(search, 500)
 
   const { data, isLoading } = useQuery({
-    queryKey: ["bookings", queryParams],
+    queryKey: ['bookings', { page, search: debouncedSearch, status, startDate, endDate }],
     queryFn: async () => {
-      const endpoint = isAdmin ? "/bookings/all" : "/bookings";
-      const params = new URLSearchParams({
-        page,
-        ...(search && { search }),
-        ...(status && { status }),
-        ...(startDate && { startDate }),
-        ...(endDate && { endDate }),
-      });
-      const res = await api.get(`${endpoint}?${params}`);
-      return res.data;
+      const endpoint = isAdmin ? '/bookings/all' : '/bookings'
+      const params = new URLSearchParams({ page: String(page) })
+      if (debouncedSearch) params.set('search', debouncedSearch)
+      if (status) params.set('status', status)
+      if (startDate) params.set('startDate', startDate)
+      if (endDate) params.set('endDate', endDate)
+      const res = await api.get(`${endpoint}?${params}`)
+      return res.data
     },
-    refetchInterval: 15000,
-  });
+    keepPreviousData: true, // Tidak flicker saat ganti halaman
+    refetchInterval: 30000, // Kurangi polling jadi 30 detik
+  })
 
-  const handleCancel = async (id) => {
-    if (!confirm("Are you sure you want to cancel this booking?")) return;
+  const handleCancel = useCallback(async (id) => {
+    if (!confirm('Are you sure you want to cancel this booking?')) return
     try {
-      setCancellingId(id);
-      await api.put(`/bookings/${id}/cancel`);
-      toast.success("Booking cancelled successfully.");
-      queryClient.invalidateQueries(["bookings"]);
+      setCancellingId(id)
+      await api.put(`/bookings/${id}/cancel`)
+      toast.success('Booking cancelled successfully.')
+      queryClient.invalidateQueries({ queryKey: ['bookings'] })
     } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to cancel booking.");
+      toast.error(err.response?.data?.message || 'Failed to cancel booking.')
     } finally {
-      setCancellingId(null);
+      setCancellingId(null)
     }
-  };
+  }, [queryClient])
 
   const handleExport = async () => {
     try {
-      setIsExporting(true);
-      const endpoint = "/bookings/export";
-      const params = new URLSearchParams({
-        ...(search && { search }),
-        ...(status && { status }),
-        ...(startDate && { startDate }),
-        ...(endDate && { endDate }),
-      });
-      const res = await api.get(`${endpoint}?${params}`, {
-        responseType: "blob",
-      });
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `booking-report-${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      toast.success("Report exported successfully!");
-      // eslint-disable-next-line no-unused-vars
-    } catch (err) {
-      toast.error("Failed to export report.");
+      setIsExporting(true)
+      const endpoint = '/bookings/export'
+      const params = new URLSearchParams()
+      if (debouncedSearch) params.set('search', debouncedSearch)
+      if (status) params.set('status', status)
+      if (startDate) params.set('startDate', startDate)
+      if (endDate) params.set('endDate', endDate)
+
+      const res = await api.get(`${endpoint}?${params}`, { responseType: 'blob' })
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'text/csv' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.setAttribute('download', `booking-report-${new Date().toISOString().split('T')[0]}.csv`)
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url) // Fix memory leak
+      toast.success('Report exported successfully!')
+    } catch {
+      toast.error('Failed to export report.')
     } finally {
-      setIsExporting(false);
+      setIsExporting(false)
     }
-  };
-
-  const handleSearch = (e) => {
-    setSearch(e.target.value);
-    setPage(1);
-  };
-
-  const handleStatusFilter = (e) => {
-    setStatus(e.target.value);
-    setPage(1);
-  };
-
-  const handleDateFilter = () => {
-    setPage(1);
-  };
+  }
 
   const handleResetFilters = () => {
-    setSearch("");
-    setStatus("");
-    setStartDate("");
-    setEndDate("");
-    setPage(1);
-  };
+    setSearch('')
+    setStatus('')
+    setStartDate('')
+    setEndDate('')
+    setPage(1)
+  }
 
-  const bookings = data?.bookings || [];
-  const pagination = data?.pagination;
+  const hasActiveFilters = search || status || startDate || endDate
+  const bookings = data?.bookings || []
+  const pagination = data?.pagination
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-6xl mx-auto px-6 py-8">
+
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-gray-800">
-            {isAdmin ? "Booking History" : "My Bookings"}
+            {isAdmin ? 'Booking History' : 'My Bookings'}
           </h1>
           <button
             onClick={handleExport}
             disabled={isExporting}
             className="px-4 py-2 rounded-md text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
           >
-            {isExporting ? "Exporting..." : "Export CSV"}
+            {isExporting ? 'Exporting...' : 'Export CSV'}
           </button>
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4 mb-6 space-y-3">
-          <div className="flex gap-3 flex-wrap">
-            {/* Search */}
+        <div className="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+          <div className="flex gap-3 flex-wrap mb-3">
             <input
               type="text"
               value={search}
-              onChange={handleSearch}
-              placeholder={
-                isAdmin
-                  ? "Search by room or user name..."
-                  : "Search by room name..."
-              }
+              onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+              placeholder={isAdmin ? 'Search by room or user name...' : 'Search by room name...'}
               className="flex-1 min-w-48 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-
-            {/* Status Filter */}
             <select
               value={status}
-              onChange={handleStatusFilter}
+              onChange={(e) => { setStatus(e.target.value); setPage(1) }}
               className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">All Status</option>
@@ -154,17 +135,13 @@ export default function BookingsPage() {
           </div>
 
           <div className="flex gap-3 flex-wrap items-end">
-            {/* Date Range */}
             <div className="flex items-center gap-2">
               <div>
                 <label className="block text-xs text-gray-500 mb-1">From</label>
                 <input
                   type="date"
                   value={startDate}
-                  onChange={(e) => {
-                    setStartDate(e.target.value);
-                    handleDateFilter();
-                  }}
+                  onChange={(e) => { setStartDate(e.target.value); setPage(1) }}
                   className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -173,17 +150,13 @@ export default function BookingsPage() {
                 <input
                   type="date"
                   value={endDate}
-                  onChange={(e) => {
-                    setEndDate(e.target.value);
-                    handleDateFilter();
-                  }}
+                  onChange={(e) => { setEndDate(e.target.value); setPage(1) }}
                   className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
 
-            {/* Reset */}
-            {(search || status || startDate || endDate) && (
+            {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
                 className="px-3 py-2 rounded-md text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
@@ -196,9 +169,7 @@ export default function BookingsPage() {
 
         {/* Booking List */}
         {isLoading ? (
-          <div className="text-center py-12 text-gray-500">
-            Loading bookings...
-          </div>
+          <div className="text-center py-12 text-gray-500">Loading bookings...</div>
         ) : bookings.length === 0 ? (
           <div className="bg-white rounded-lg border border-gray-200 p-12 text-center text-gray-500">
             No bookings found.
@@ -216,40 +187,28 @@ export default function BookingsPage() {
                       src={booking.room.imageUrl}
                       alt={booking.room.name}
                       className="w-20 h-16 object-cover rounded-md flex-shrink-0"
+                      loading="lazy"
                     />
                   )}
                   <div>
-                    <h2 className="text-base font-semibold text-gray-800">
-                      {booking.room?.name}
-                    </h2>
+                    <h2 className="text-base font-semibold text-gray-800">{booking.room?.name}</h2>
                     {isAdmin && (
                       <p className="text-xs text-gray-500 mt-0.5">
-                        Booked by: {booking.user?.name} ·{" "}
-                        {booking.user?.division}
+                        Booked by: {booking.user?.name} · {booking.user?.division}
                       </p>
                     )}
                     <p className="text-xs text-blue-600 font-medium mt-1">
-                      {new Date(booking.checkIn).toLocaleDateString("en-GB", {
-                        dateStyle: "medium",
-                      })}
+                      {new Date(booking.checkIn).toLocaleDateString('en-GB', { dateStyle: 'medium' })}
                     </p>
                     <p className="text-xs text-gray-500">
-                      {new Date(booking.checkIn).toLocaleTimeString("en-GB", {
-                        timeStyle: "short",
-                      })}{" "}
-                      —{" "}
-                      {new Date(booking.checkOut).toLocaleTimeString("en-GB", {
-                        timeStyle: "short",
-                      })}
+                      {new Date(booking.checkIn).toLocaleTimeString('en-GB', { timeStyle: 'short' })} — {new Date(booking.checkOut).toLocaleTimeString('en-GB', { timeStyle: 'short' })}
                     </p>
-                    <span
-                      className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full font-medium ${
-                        booking.status === "active"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-600"
-                      }`}
-                    >
-                      {booking.status === "active" ? "Active" : "Cancelled"}
+                    <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full font-medium ${
+                      booking.status === 'active'
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-red-100 text-red-600'
+                    }`}>
+                      {booking.status === 'active' ? 'Active' : 'Cancelled'}
                     </span>
                   </div>
                 </div>
@@ -261,13 +220,13 @@ export default function BookingsPage() {
                   >
                     View Room
                   </button>
-                  {booking.status === "active" && (
+                  {booking.status === 'active' && (
                     <button
                       onClick={() => handleCancel(booking.id)}
                       disabled={cancellingId === booking.id}
                       className="px-3 py-1.5 rounded-md text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition-colors disabled:opacity-50"
                     >
-                      {cancellingId === booking.id ? "Cancelling..." : "Cancel"}
+                      {cancellingId === booking.id ? 'Cancelling...' : 'Cancel'}
                     </button>
                   )}
                 </div>
@@ -277,48 +236,15 @@ export default function BookingsPage() {
         )}
 
         {/* Pagination */}
-        {pagination && pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between mt-6">
-            <p className="text-sm text-gray-500">
-              Showing {bookings.length} of {pagination.total} bookings
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="px-3 py-1.5 rounded-md text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 transition-colors"
-              >
-                Previous
-              </button>
-              {Array.from(
-                { length: pagination.totalPages },
-                (_, i) => i + 1,
-              ).map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPage(p)}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                    p === page
-                      ? "bg-gray-900 text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-              <button
-                onClick={() =>
-                  setPage((p) => Math.min(pagination.totalPages, p + 1))
-                }
-                disabled={page === pagination.totalPages}
-                className="px-3 py-1.5 rounded-md text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50 transition-colors"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          page={page}
+          totalPages={pagination?.totalPages || 1}
+          total={pagination?.total || 0}
+          itemCount={bookings.length}
+          onPageChange={setPage}
+        />
+
       </div>
     </div>
-  );
+  )
 }
