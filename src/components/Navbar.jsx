@@ -1,59 +1,65 @@
-import { Link, useLocation } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
-import toast from 'react-hot-toast'
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import toast from "react-hot-toast";
 
 export default function Navbar() {
-  const { user, logout } = useAuth()
-  const location = useLocation()
+  const { user, logout } = useAuth();
+  const location = useLocation();
 
   const handleLogout = async () => {
-    await logout()
-    toast.success('Logged out successfully!')
-  }
+    await logout();
+    toast.success("Logged out successfully!");
+  };
 
   const navLinkClass = (path) => {
-    const isActive = location.pathname === path
+    const isActive = location.pathname === path;
     return `px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
       isActive
-        ? 'bg-gray-900 text-white'
-        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-    }`
-  }
+        ? "bg-gray-900 text-white"
+        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+    }`;
+  };
 
   return (
     <nav className="bg-white border-b border-gray-200 px-6 py-3">
       <div className="max-w-6xl mx-auto flex items-center justify-between">
+        <div className="flex items-center gap-3 cursor-pointer">
+          {/* Bagian Logo */}
+          <img
+            src="/logo-nobg.png"
+            alt="Logo Perusahaan"
+            className="h-10 w-auto object-contain"
+          />
 
-        {/* Logo */}
-        <Link to="/" className="font-bold text-xl text-gray-800">
-          MeetRoom
-        </Link>
+          {/* Bagian Teks */}
+          <span className="text-xl font-bold text-gray-800">MeetRoom</span>
+        </div>
 
         {/* Menu */}
         <div className="flex items-center gap-2">
-          <Link to="/" className={navLinkClass('/')}>
+          <Link to="/" className={navLinkClass("/")}>
             Rooms
           </Link>
 
-          <Link
-            to="/bookings"
-            className={navLinkClass('/bookings')}
-          >
-            {user?.role === 'admin' ? 'Booking History' : 'My Bookings'}
+          <Link to="/bookings" className={navLinkClass("/bookings")}>
+            {user?.role === "admin" ? "Booking History" : "My Bookings"}
           </Link>
 
-          {user?.role === 'admin' && (
+          {user?.role === "admin" && (
             <>
-              <Link to="/rooms/manage" className={navLinkClass('/rooms/manage')}>
+              <Link
+                to="/rooms/manage"
+                className={navLinkClass("/rooms/manage")}
+              >
                 Room Management
               </Link>
-              <Link to="/users" className={navLinkClass('/users')}>
+              <Link to="/users" className={navLinkClass("/users")}>
                 User Management
               </Link>
             </>
           )}
 
-          <Link to="/profile" className={navLinkClass('/profile')}>
+          <Link to="/profile" className={navLinkClass("/profile")}>
             Profile
           </Link>
 
@@ -64,8 +70,7 @@ export default function Navbar() {
             Sign Out
           </button>
         </div>
-
       </div>
     </nav>
-  )
+  );
 }
